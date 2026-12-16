@@ -1,3 +1,67 @@
 [build-system]
-requires = ['setuptools>=57.0.0', 'wheel']
-build-backend = 'setuptools.build_meta:__legacy__'
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geopayment"
+dynamic = ["version"]
+description = "Python SDK for Georgian Payment Providers"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Lasha Gogua", email = "gogualasha@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = [
+    "cryptography>=42.0",
+    "requests>=2.31.0",
+]
+classifiers = [
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Internet :: WWW/HTTP",
+    "Development Status :: 4 - Beta",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff", "mypy", "types-requests", "build"]
+
+[project.urls]
+Documentation = "https://github.com/Lh4cKg/geopayment/tree/main/docs"
+"Release notes" = "https://github.com/Lh4cKg/geopayment/releases"
+Source = "https://github.com/Lh4cKg/geopayment"
+
+[tool.setuptools.dynamic]
+version = { attr = "geopayment.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["geopayment*"]
+exclude = ["geopayment.tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+extend-exclude = ["docs", "geopayment/tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401", "F403"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+follow_imports = "silent"
+files = ["geopayment"]

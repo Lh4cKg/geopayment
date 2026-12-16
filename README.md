@@ -1,58 +1,58 @@
-# About
-GeoPayment - Python SDK for Georgian Payment Providers
+# GeoPayment
 
-# Prerequisites
-------
+Python SDK for Georgian payment providers: **TBC**, **Bank of Georgia (BOG)**,
+**Credo** and **Flitt**. Small (two runtime dependencies), `Decimal` money,
+typed exceptions, verified callbacks, no automatic retries of payment
+creation.
 
-`Python >= 3.7.x`   
-`cryptography >= 3.3.2`     
-`pyOpenSSL >= 21.0.0`   
-`requests >= 2.26.0`
+> **0.7.0 is a breaking release.** The legacy provider classes were removed;
+> see [docs/migration.md](docs/migration.md).
 
-
-### Quick Start
-
-Install **geopayment** package
+## Install
 
 ```bash
-$ pip install geopayment
+pip install geopayment        # Python >= 3.10, requires: cryptography, requests
+```
 
-```    
+## What is implemented
 
-## Integrate your apps
+| Provider | Client | API |
+|---|---|---|
+| TBC | `TBCPaymentsClient` | Checkout (REST, OAuth) |
+| TBC | `TBCInstallmentsClient` | Online installments (REST, OAuth) |
+| BOG | `BOGPaymentsClient` | Payment Manager `/payments/v1` (REST, OAuth) incl. installments/BNPL |
+| Credo | `CredoInstallmentsClient` | Installment Open API (REST) |
+| Credo | `CredoWidgetClient` | Widget API (server-to-server JSON; from a downstream integration, manual not seen) |
+| Flitt | `FlittPaymentsClient` | Flitt API (REST, SHA-1 signature) incl. TBC installments |
 
-### Modules For
+**Status: implemented and unit-tested with mocked HTTP. None of it is
+sandbox-verified or production-proven yet.** See the
+[support matrix](docs/providers.md) for operations, unsupported features and
+merchant-activation requirements, [usage](docs/providers/README.md), and the
+[security model](docs/security.md) (what the SDK does vs. what your app must do).
 
-Latest Version
+```python
+from decimal import Decimal
+from geopayment.providers.flitt import FlittPaymentsClient, FlittPaymentsConfig
 
-   1. [TBCPay](https://github.com/Lh4cKg/geopayment/blob/main/docs/tbc.md)
-   
-   2. [TBC Installment](https://github.com/Lh4cKg/geopayment/blob/main/docs/tbc_installment.md)
+flitt = FlittPaymentsClient(FlittPaymentsConfig.test_mode())          # public shared test merchant
+pay = flitt.create_payment(amount=Decimal('10.00'), order_id='o-1',
+                           order_desc='Order 1', callback_url='https://shop/cb')
+# redirect the customer to pay.checkout_url; never treat the redirect as payment.
+payment = flitt.handle_callback(request_body, headers, store=my_store)
+```
 
-   3. [iPay (BOG Old Version API)](https://github.com/Lh4cKg/geopayment/blob/main/docs/bog.md)
+Every client follows the same standard (config object -> client -> common
+`Payment`/`Refund`/`Installment` models -> typed exceptions); see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-   4. [BOG Online Payment](https://github.com/Lh4cKg/geopayment/blob/main/docs/bog.md)
+## Development
 
-   5. [BOG Installment](https://github.com/Lh4cKg/geopayment/blob/main/docs/bog_installment.md)
+```bash
+pip install -e .[dev]
+pytest && ruff check . && mypy
+```
 
-   6. [Credo Installment](https://github.com/Lh4cKg/geopayment/blob/main/docs/credo_installment.md)
+## License
 
-
-Old Version
-
-   1. [TBCPay](https://github.com/Lh4cKg/geopayment/blob/main/docs/tbc.md)
-   
-   2. [TBC Installment](https://github.com/Lh4cKg/geopayment/blob/main/docs/tbc_installment.md)
-
-   3. [iPay (BOG)](https://github.com/Lh4cKg/geopayment/blob/main/docs/bog.md)
-
-   4. [BOG Installment](https://github.com/Lh4cKg/geopayment/blob/main/docs/bog_installment.md)
-
-   5. [Credo Installment](https://github.com/Lh4cKg/geopayment/blob/main/docs/credo_installment.md)
-
-
-##### License
-
-Copyright &copy; 2017 Lasha Gogua.
-
-MIT licensed.
+Copyright (c) 2017 Lasha Gogua. MIT licensed.

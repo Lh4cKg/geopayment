@@ -1,1 +1,4 @@
-from geopayment.providers.bog.provider import IPayProvider, BogProvider
+from geopayment.providers.bog.payments import (
+    BOGPaymentsClient,
+    BOGPaymentsConfig,
+)
