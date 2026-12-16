@@ -159,7 +159,9 @@ def test_error_from_response_redacts_and_classifies():
 def test_to_api_amount_is_a_json_number():
     from decimal import Decimal
 
-    from geopayment.core.money import to_api_amount
+    from geopayment.core import to_api_amount
+    from geopayment.core.money import to_api_amount as direct
 
+    assert to_api_amount is direct  # exported like the other money helpers
     assert to_api_amount(Decimal("12.30")) == 12.3
     assert isinstance(to_api_amount(Decimal("1.00")), float)
