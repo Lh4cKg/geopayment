@@ -1,2 +1,6 @@
-from .provider import IPayProvider
-from .installment import IPayInstallmentProvider
+from geopayment.providers.bog.payments import (
+    BOGPaymentsClient,
+    BOGPaymentsConfig,
+)
+
+__all__ = ["BOGPaymentsClient", "BOGPaymentsConfig"]

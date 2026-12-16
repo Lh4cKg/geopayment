@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [development, main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e .[dev]
+      - run: pytest -q
+      - if: matrix.python == '3.12'
+        run: |
+          ruff check geopayment tests
+          mypy
+      - if: matrix.python == '3.12'
+        run: python -m build
