@@ -21,6 +21,22 @@
   Flitt `handle_callback`; BOG `validate_basket_total`; Flitt installment
   minimum (50 GEL) and `merchant_data`; `CredoWidgetClient`.
 ### Changed
+* Provider packages split by responsibility: `constants`, `status`, `schemas`,
+  `builders`, `transport`, `callbacks` next to the client modules (see the
+  README's package layout). Every previously importable name is still
+  available from `geopayment.providers.<name>` and its old module.
+  Callback verification/parsing (`bog`, `flitt`, `tbc`) no longer needs a
+  client. `Literal` types and runtime validation sets are derived from one
+  definition. Input `TypedDict`s (`BasketItem`, `Buyer`, `RedirectUrls`,
+  `InstallmentProductDict`) accept plain dicts.
+* `core.money.to_api_amount` (exported from `geopayment.core`) is the single
+  `Decimal` -> JSON number conversion.
+* BOG `pay_with_saved_card` validates its basket like `create_payment`
+  (`ValidationError` instead of `KeyError`/unchecked input); BOG callback
+  parsing raises `ValidationError`, not `AssertionError`, for a malformed
+  `body`; a non-object order response raises `APIError`.
+* TBC `create_card_registration` takes explicit keyword arguments; unknown
+  keywords now raise `TypeError` instead of being ignored.
 * Shared helpers replace per-provider copies: `parse_decimal`,
   `core.validation`, `TokenCache.call`, `basic_auth_header`,
   `read_access_token`, `ensure_new`, `read_env`; module-level `_helpers` made
