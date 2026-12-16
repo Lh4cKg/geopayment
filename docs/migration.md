@@ -13,7 +13,7 @@ TBC, BOG, Credo and Flitt remain. The old classes are in git history (tag
 | `CredoProvider` (widget form + MD5) | `CredoInstallmentsClient` (Open API) or `CredoWidgetClient` |
 | `geopayment.providers.request.Request/Header`, `providers.utils`, `geopayment.utils.*`, `geopayment.enums.*` | `geopayment.core` (`HTTPClient`, `to_decimal`, `core.currency.numeric_code`, ...) |
 | `geopayment.crypto.p12_to_pem` (only needed for the removed mTLS API) | none |
-| Django helpers `utils.django.get_client_ip/get_signature` | none (framework specific); BOG callback verification is `BOGPaymentsClient.parse_callback` |
+| Django helpers `utils.django.get_client_ip/get_signature` | none (framework specific); BOG callback verification is `BOGPaymentsClient.parse_callback`, or `geopayment.providers.bog.callbacks.parse_callback` when you have no client (see [providers/README.md](providers/README.md#callbacks-without-a-client)) |
 
 Importing a removed name (`from geopayment import TBCProvider`) raises an
 `AttributeError` that names the replacement.
@@ -36,7 +36,10 @@ Importing a removed name (`from geopayment import TBCProvider`) raises an
 * Naming is uniform: `{Provider}{Product}Client` + `{Provider}{Product}Config`
   (`TBCPaymentsClient`, `TBCInstallmentsClient`, `BOGPaymentsClient`,
   `CredoInstallmentsClient`, `CredoWidgetClient`, `FlittPaymentsClient`), each
-  in `geopayment.providers.<provider>.<product>`.
+  in `geopayment.providers.<provider>.<product>` and also importable straight
+  from `geopayment.providers.<provider>`. Provider packages additionally
+  contain pure helper modules (`builders`, `status`, `callbacks`, ...); see the
+  [package layout](../README.md#package-layout).
 * Python >= 3.10.
 
 Silence nothing: there are no deprecation shims. Migrate call sites, then
