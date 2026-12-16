@@ -8,3 +8,12 @@ from geopayment.providers.tbc.payments import (
     TBCPaymentsClient,
     TBCPaymentsConfig,
 )
+
+__all__ = [
+    "TBCInstallmentProduct",
+    "TBCInstallmentsClient",
+    "TBCInstallmentsConfig",
+    "TBCPaymentMethod",
+    "TBCPaymentsClient",
+    "TBCPaymentsConfig",
+]
