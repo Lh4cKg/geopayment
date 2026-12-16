@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from geopayment.core import validation
 from geopayment.core.exceptions import APIError, ValidationError
-from geopayment.core.money import to_decimal
+from geopayment.core.money import to_api_amount, to_decimal
 from geopayment.providers.bog.constants import (
     CURRENCIES,
     LANGUAGES,
@@ -46,16 +46,6 @@ __all__ = [
 Basket = t.Sequence[t.Union[BasketItem, t.Mapping[str, t.Any]]]
 
 _BASKET_MONEY_FIELDS = ("unit_price", "unit_discount_price", "vat", "total_price")
-
-
-def to_api_amount(value: Decimal) -> float:
-    """Money as BOG expects it on the wire: a JSON number.
-
-    ``value`` must already be validated (see :func:`geopayment.core.money.
-    to_decimal`); this only performs the final ``Decimal`` -> JSON number step,
-    in one documented place.
-    """
-    return float(value)
 
 
 def resolve_key(key: uuid.UUID | str | None) -> str:

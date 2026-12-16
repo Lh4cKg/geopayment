@@ -9,6 +9,7 @@ from geopayment.core.exceptions import ValidationError
 
 __all__ = [
     "to_decimal",
+    "to_api_amount",
     "parse_decimal",
     "to_minor_units",
     "from_minor_units",
@@ -50,6 +51,13 @@ def to_decimal(amount: t.Union[int, str, Decimal, float]) -> Decimal:
     if value != value.quantize(CENT, rounding=ROUND_HALF_UP):
         raise ValidationError("amount supports at most 2 decimal places")
     return value.quantize(CENT)
+
+
+def to_api_amount(value: Decimal) -> float:
+    """A validated ``Decimal`` as a JSON number, for APIs that take amounts as
+    numbers (not strings or minor units). Validate with :func:`to_decimal`
+    first; this only does the final conversion, in one documented place."""
+    return float(value)
 
 
 def to_minor_units(amount: t.Union[int, str, Decimal, float]) -> int:

@@ -154,3 +154,12 @@ def test_error_from_response_redacts_and_classifies():
     assert isinstance(error, APIError) and error.code == "E1"
     assert error.body["client_secret"] == "***"
     assert isinstance(error_from_response(make(401, {})), AuthenticationError)
+
+
+def test_to_api_amount_is_a_json_number():
+    from decimal import Decimal
+
+    from geopayment.core.money import to_api_amount
+
+    assert to_api_amount(Decimal("12.30")) == 12.3
+    assert isinstance(to_api_amount(Decimal("1.00")), float)

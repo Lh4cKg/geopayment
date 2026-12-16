@@ -64,6 +64,7 @@ from geopayment.providers.bog.status import (
     map_payment_status,
 )
 from geopayment.providers.bog.transport import BOGTransport
+
 # Names that used to be defined here; kept importable from this module.
 from geopayment.providers.bog.builders import (  # noqa: F401  isort: skip
     check_basket_total,
