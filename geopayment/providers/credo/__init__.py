@@ -8,3 +8,12 @@ from geopayment.providers.credo.widget import (
     CredoWidgetOrder,
     CredoWidgetProduct,
 )
+
+__all__ = [
+    "CredoInstallmentsClient",
+    "CredoInstallmentsConfig",
+    "CredoWidgetClient",
+    "CredoWidgetConfig",
+    "CredoWidgetOrder",
+    "CredoWidgetProduct",
+]

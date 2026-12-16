@@ -19,7 +19,7 @@ Scope and limits - read before use:
 * Only a sandbox host is published. Production requires an explicit
   ``base_url`` supplied by Credo during merchant onboarding.
 
-For Credo's server-to-server widget flow see ``widget_api.py``.
+For Credo's server-to-server widget flow see ``widget.py``.
 """
 
 from __future__ import annotations
@@ -29,20 +29,26 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from geopayment.core import validation
-from geopayment.core.exceptions import (
-    APIError,
-    ConfigurationError,
-    ValidationError,
-)
+from geopayment.core.exceptions import ConfigurationError
 from geopayment.core.http import HTTPClient
 from geopayment.core.models import Installment
-from geopayment.core.money import parse_decimal, to_decimal
-from geopayment.core.status import InstallmentStatus
+from geopayment.providers.credo.builders import (
+    build_order_body,
+    build_order_status_params,
+    build_otp_confirm_body,
+    build_otp_send_body,
+    build_schedule_params,
+    installment_from_order,
+    installment_from_status,
+    unwrap_body,
+)
+from geopayment.providers.credo.constants import (
+    BASE_PATH,
+    DEFAULT_LANG,
+    SANDBOX_BASE_URL,
+)
 
 __all__ = ["CredoInstallmentsConfig", "CredoInstallmentsClient", "SANDBOX_BASE_URL"]
-
-SANDBOX_BASE_URL = "https://openapigatewaysandbox.credo.ge"
-BASE_PATH = "/open-api-installment/api/v1/installments"
 
 
 @dataclass
@@ -51,7 +57,7 @@ class CredoInstallmentsConfig:
     base_url: str = SANDBOX_BASE_URL  # sandbox by default; production is opt-in
     sub_merchant_id: int | None = None
     merchant_branch_id: str | None = None
-    lang: str = "en"
+    lang: str = DEFAULT_LANG
     timeout: float | tuple[float, float] = (3.05, 15)
     verbose: bool = False
 
@@ -63,13 +69,7 @@ class CredoInstallmentsConfig:
 
 def unwrap(res: t.Any) -> tuple[dict[str, t.Any], dict[str, t.Any]]:
     """``(whole body, body["data"])`` of a Credo response."""
-    body = res.json()
-    if not isinstance(body, dict):
-        raise APIError(
-            "Credo response was not a JSON object", status_code=res.status_code
-        )
-    data = body.get("data")
-    return body, data if isinstance(data, dict) else {}
+    return unwrap_body(res.json(), res.status_code)
 
 
 class CredoInstallmentsClient:
@@ -100,44 +100,21 @@ class CredoInstallmentsClient:
         it is sent but never logged or placed in exceptions. The returned
         ``Installment.id`` is Credo's ``orderId`` (needed for the OTP steps);
         ``raw['data']['installmentConditions']`` lists the allowed periods."""
-        if not order_code or not products_name or not personal_number:
-            raise ValidationError(
-                "order_code, personal_number and products_name are required"
-            )
-        price = to_decimal(total_price)
         c = self.config
-        body: dict[str, t.Any] = {
-            "shopId": c.shop_id,
-            "orderCode": str(order_code),
-            "personalNumber": str(personal_number),
-            "productsName": products_name,
-            "totalPrice": float(price),
-            "lang": lang or c.lang,
-        }
-        if c.sub_merchant_id is not None:
-            body["subMerchantId"] = c.sub_merchant_id
-        if c.merchant_branch_id:
-            body["merchantBranchId"] = c.merchant_branch_id
-        if merchant_qr_code:
-            body["merchantQrCode"] = merchant_qr_code
+        body, price = build_order_body(
+            shop_id=c.shop_id,
+            order_code=order_code,
+            personal_number=personal_number,
+            products_name=products_name,
+            total_price=total_price,
+            lang=lang or c.lang,
+            sub_merchant_id=c.sub_merchant_id,
+            merchant_branch_id=c.merchant_branch_id,
+            merchant_qr_code=merchant_qr_code,
+        )
         res = self.http.request("POST", f"{BASE_PATH}/order", json=body)
         raw, data = unwrap(res)
-        order_id = data.get("orderId")
-        if not order_id:
-            # 200 without an orderId: prerequisites failed (see message/errorCode)
-            raise APIError(
-                "Credo did not create an application"
-                + (f" ({raw.get('errorCode')})" if raw.get("errorCode") else ""),
-                status_code=res.status_code,
-                code=raw.get("errorCode"),
-                body={
-                    k: raw.get(k)
-                    for k in ("message", "errorCode", "state", "externalState")
-                },
-            )
-        return Installment(
-            id=str(order_id), status=InstallmentStatus.CREATED, amount=price, raw=raw
-        )
+        return installment_from_order(raw, data, price, res.status_code)
 
     def get_schedule(
         self, order_id: str, installment_period: int, *, lang: str | None = None
@@ -145,16 +122,12 @@ class CredoInstallmentsClient:
         """Preview repayment schedule for a chosen period (months).
         Returns the ``data`` object (``standardPayments``, ``consentText`` ...)
         with the full response under ``'raw'``."""
-        if not isinstance(installment_period, int) or installment_period < 1:
-            raise ValidationError("installment_period must be a positive int")
         res = self.http.request(
             "GET",
             f"{BASE_PATH}/schedule",
-            params={
-                "OrderId": validation.parse_uuid(order_id, "order_id"),
-                "InstallmentPeriod": installment_period,
-                "Lang": lang or self.config.lang,
-            },
+            params=build_schedule_params(
+                order_id, installment_period, lang or self.config.lang
+            ),
         )
         raw, data = unwrap(res)
         return {**data, "raw": raw}
@@ -166,10 +139,7 @@ class CredoInstallmentsClient:
         res = self.http.request(
             "POST",
             f"{BASE_PATH}/otp-send",
-            json={
-                "orderId": validation.parse_uuid(order_id, "order_id"),
-                "lang": lang or self.config.lang,
-            },
+            json=build_otp_send_body(order_id, lang or self.config.lang),
         )
         raw, data = unwrap(res)
         return {**data, "raw": raw}
@@ -180,17 +150,10 @@ class CredoInstallmentsClient:
         """Validate the customer's OTP. Per the docs, success completes,
         approves and disburses the application - so this is not retried and
         should only be called with a code the customer actually entered."""
-        code = str(otp_code)
-        if not code.isdigit() or len(code) > 9:
-            raise ValidationError("otp_code must be numeric")
         res = self.http.request(
             "POST",
             f"{BASE_PATH}/otp-confirm",
-            json={
-                "orderId": validation.parse_uuid(order_id, "order_id"),
-                "otpCode": int(code),
-                "lang": lang or self.config.lang,
-            },
+            json=build_otp_confirm_body(order_id, otp_code, lang or self.config.lang),
         )
         raw, data = unwrap(res)
         return {**data, "raw": raw}
@@ -200,25 +163,12 @@ class CredoInstallmentsClient:
     ) -> Installment:
         """Status by *your* ``order_code``. ``status`` is ``UNKNOWN``: the
         docs do not define ``applicationStatus``; use ``provider_status``."""
-        if not order_code:
-            raise ValidationError("order_code is required")
         res = self.http.request(
             "GET",
             f"{BASE_PATH}/order-status",
-            params={
-                "OrderCode": str(order_code),
-                "Lang": lang or self.config.lang,
-                "ShopId": self.config.shop_id,
-            },
+            params=build_order_status_params(
+                order_code, lang or self.config.lang, self.config.shop_id
+            ),
         )
         raw, data = unwrap(res)
-        app = data.get("application") or {}
-        status = data.get("applicationStatus")
-        amount = app.get("installmentAmount")
-        return Installment(
-            id=str(order_code),
-            status=InstallmentStatus.UNKNOWN,
-            amount=parse_decimal(amount),
-            provider_status=None if status is None else str(status),
-            raw=raw,
-        )
+        return installment_from_status(order_code, raw, data)
