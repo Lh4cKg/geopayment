@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.7.0 - Unreleased
+## 0.8.0 - Unreleased
+### Added
+* `CredoWidgetClient.sign_order` and `CredoSignedOrder`: sign an order for the
+  customer's browser to post to Credo's browser form ("Credo განვადება",
+  `ganvadeba.credo.ge/widget/index.php`). Offline, same merchant ID and
+  password as `create_order`. `CredoWidgetConfig` gains `browser_url`.
+  Provenance matches the Widget API (downstream integration; manual not seen).
+
+## 0.7.0
 ### Removed (breaking)
 * All legacy provider classes: `TBCProvider`, `TBCInstallmentProvider`,
   `BogProvider`, `IPayProvider`, `CredoProvider`, plus their request/response

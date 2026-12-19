@@ -57,6 +57,16 @@ credo.get_installment('A1').provider_status   # status meanings undocumented
 ```
 Sandbox host by default; production URL comes from Credo.
 
+## Credo browser post ("Credo განვადება")
+Same merchant as the Widget API, but no server call: sign, and the customer's browser posts.
+```python
+credo = CredoWidgetClient(CredoWidgetConfig(merchant_id='...', password=Secret(...)))
+o = credo.sign_order([CredoWidgetProduct.from_line(7, 'Phone', 1, '500.00')], order_code='A1')
+# <form action="{{ o.url }}" method="post">
+#   <input type="hidden" name="{{ o.field }}" value="{{ o.value }}">   (autoescaped)
+```
+Sign again whenever products or quantities change. No status endpoint or callback is documented.
+
 ## Flitt
 ```python
 from geopayment.providers.flitt import FlittPaymentsClient, FlittPaymentsConfig

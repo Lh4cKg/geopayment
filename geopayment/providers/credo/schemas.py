@@ -8,7 +8,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from geopayment.core.exceptions import ValidationError
 
-__all__ = ["CredoWidgetProduct", "CredoWidgetOrder"]
+__all__ = ["CredoWidgetProduct", "CredoWidgetOrder", "CredoSignedOrder"]
 
 
 @dataclass(frozen=True)
@@ -50,3 +50,18 @@ class CredoWidgetOrder:
     order_code: str
     status: int | None = None
     message: str | None = None
+
+
+@dataclass(frozen=True)
+class CredoSignedOrder:
+    """A signed order for the customer's browser to post to Credo
+    (``<form action=url method=post><input type=hidden name=field value=value>``).
+    ``value`` is JSON with personal data: HTML-escape it, never log it."""
+
+    url: str
+    field: str
+    value: str
+    order_code: str
+
+    def __repr__(self) -> str:
+        return f"CredoSignedOrder(url={self.url!r}, order_code={self.order_code!r})"

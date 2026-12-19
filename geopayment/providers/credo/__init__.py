@@ -3,6 +3,7 @@ from geopayment.providers.credo.installments import (
     CredoInstallmentsConfig,
 )
 from geopayment.providers.credo.widget import (
+    CredoSignedOrder,
     CredoWidgetClient,
     CredoWidgetConfig,
     CredoWidgetOrder,
@@ -12,6 +13,7 @@ from geopayment.providers.credo.widget import (
 __all__ = [
     "CredoInstallmentsClient",
     "CredoInstallmentsConfig",
+    "CredoSignedOrder",
     "CredoWidgetClient",
     "CredoWidgetConfig",
     "CredoWidgetOrder",

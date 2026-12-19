@@ -10,6 +10,7 @@ provider page against the provider's sandbox before going live.
 | TBC Online Installments (`TBCInstallmentsClient`) | - | - | cancel application | - | - | yes | none (poll) |
 | BOG Payment Manager (`BOGPaymentsClient`) | yes | yes | pre-auth reject only | yes | yes | yes (`bog_loan`/`bnpl`) | signed (RSA) |
 | Credo Installments (`CredoInstallmentsClient`) | - | - | - | - | - | yes | none |
+| Credo browser post (`CredoWidgetClient.sign_order`, from a downstream integration; manual not seen) | - | - | - | - | - | yes (browser post) | none documented |
 | Credo Widget API (`CredoWidgetClient`, from a downstream integration; manual not seen) | - | - | - | - | - | yes (redirect) | none documented |
 | Flitt (`FlittPaymentsClient`) | yes | yes (reversal) | - | yes | yes | TBC only | signed (SHA-1) |
 

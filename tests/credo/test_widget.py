@@ -75,3 +75,30 @@ def test_unsafe_or_rejected_orders(client, session, resp):
     with pytest.raises(APIError):
         client.create_order([CredoWidgetProduct("1", "T", 1, 100)])
     assert len(session.calls) == 1  # never retried
+
+
+def test_sign_order_is_offline_and_signed(client):
+    import json
+
+    p = [CredoWidgetProduct("1", "ტელეფონი", 2, 1000)]
+    o = client.sign_order(p, order_code="A1", mobile="555123")
+    assert (o.url, o.field) == (
+        "https://ganvadeba.credo.ge/widget/index.php",
+        "credoinstallment",
+    )
+    d = json.loads(o.value)
+    assert d["check"] == client.check(p)
+    assert (d["merchantId"], d["orderCode"], d["installmentLength"]) == ("1", "A1", 1)
+    assert d["products"] == [
+        {"id": "1", "title": "ტელეფონი", "amount": 2, "price": 1000, "type": 0}
+    ]
+    assert "555123" not in repr(o)
+
+
+def test_sign_order_validation(client):
+    p = [CredoWidgetProduct("1", "T", 1, 100)]
+    with pytest.raises(ValidationError):
+        client.sign_order([])
+    for bad in (0, True, "1"):
+        with pytest.raises(ValidationError):
+            client.sign_order(p, installment_length=bad)

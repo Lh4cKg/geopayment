@@ -203,6 +203,37 @@ def build_widget_payload(
     }
 
 
+def build_browser_payload(
+    *,
+    merchant_id: str,
+    password: str,
+    products: t.Sequence[CredoWidgetProduct],
+    order_code: str,
+    installment_length: int,
+    client_full_name: str,
+    mobile: str,
+    email: str,
+    fact_address: str,
+) -> dict[str, t.Any]:
+    if isinstance(installment_length, bool) or not (
+        isinstance(installment_length, int) and installment_length >= 1
+    ):
+        raise ValidationError("installment_length must be an integer >= 1")
+    return {
+        **build_widget_payload(
+            merchant_id=merchant_id,
+            password=password,
+            products=products,
+            order_code=order_code,
+        ),
+        "installmentLength": installment_length,
+        "clientFullName": client_full_name,
+        "mobile": mobile,
+        "email": email,
+        "factAddress": fact_address,
+    }
+
+
 def order_from_widget_response(
     body: t.Any, status_code: int | None, order_code: str
 ) -> CredoWidgetOrder:

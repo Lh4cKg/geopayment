@@ -5,7 +5,7 @@ Import clients from their provider package, e.g.
 exceptions and helpers live in :mod:`geopayment.core`.
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 _REMOVED = {
     "TBCProvider": "geopayment.providers.tbc.TBCPaymentsClient (the ecomm/mTLS API "
