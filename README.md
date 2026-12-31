@@ -1,7 +1,7 @@
-# GeoPayment
+# GeoPayment [![CI](https://github.com/Lh4cKg/geopayment/actions/workflows/ci.yml/badge.svg)](https://github.com/Lh4cKg/geopayment/actions/workflows/ci.yml)
 
-Python SDK for Georgian payment providers: **TBC**, **Bank of Georgia (BOG)**,
-**Credo** and **Flitt**. Small (two runtime dependencies), `Decimal` money,
+Python SDK for Georgian payment providers: **TBC**, **Bank of Georgia (BOG)**, **Credo** and **Flitt**. Small (two
+runtime dependencies), `Decimal` money,
 typed exceptions, verified callbacks, no automatic retries of payment
 creation.
 
@@ -16,14 +16,14 @@ pip install geopayment        # Python >= 3.10, requires: cryptography, requests
 
 ## What is implemented
 
-| Provider | Client | API |
-|---|---|---|
-| TBC | `TBCPaymentsClient` | Checkout (REST, OAuth) |
-| TBC | `TBCInstallmentsClient` | Online installments (REST, OAuth) |
-| BOG | `BOGPaymentsClient` | Payment Manager `/payments/v1` (REST, OAuth) incl. installments/BNPL |
-| Credo | `CredoInstallmentsClient` | Installment Open API (REST) |
-| Credo | `CredoWidgetClient` | Widget API (server-to-server JSON; from a downstream integration, manual not seen) |
-| Flitt | `FlittPaymentsClient` | Flitt API (REST, SHA-1 signature) incl. TBC installments |
+| Provider | Client                    | API                                                                                |
+|----------|---------------------------|------------------------------------------------------------------------------------|
+| TBC      | `TBCPaymentsClient`       | Checkout (REST, OAuth)                                                             |
+| TBC      | `TBCInstallmentsClient`   | Online installments (REST, OAuth)                                                  |
+| BOG      | `BOGPaymentsClient`       | Payment Manager `/payments/v1` (REST, OAuth) incl. installments/BNPL               |
+| Credo    | `CredoInstallmentsClient` | Installment Open API (REST)                                                        |
+| Credo    | `CredoWidgetClient`       | Widget API (server-to-server JSON; from a downstream integration, manual not seen) |
+| Flitt    | `FlittPaymentsClient`     | Flitt API (REST, SHA-1 signature) incl. TBC installments                           |
 
 **Status: implemented and unit-tested with mocked HTTP. None of it is
 sandbox-verified or production-proven yet.** See the
@@ -35,7 +35,7 @@ merchant-activation requirements, [usage](docs/providers/README.md), and the
 from decimal import Decimal
 from geopayment.providers.flitt import FlittPaymentsClient, FlittPaymentsConfig
 
-flitt = FlittPaymentsClient(FlittPaymentsConfig.test_mode())          # public shared test merchant
+flitt = FlittPaymentsClient(FlittPaymentsConfig.test_mode())  # public shared test merchant
 pay = flitt.create_payment(amount=Decimal('10.00'), order_id='o-1',
                            order_desc='Order 1', callback_url='https://shop/cb')
 # redirect the customer to pay.checkout_url; never treat the redirect as payment.
@@ -54,16 +54,16 @@ re-exported from the package, so `from geopayment.providers.tbc import
 TBCPaymentsClient` and the module paths keep working. Everything that does not
 need the network lives in small modules next to them:
 
-| Module | Contents | bog | tbc | flitt | credo |
-|---|---|:-:|:-:|:-:|:-:|
-| `payments.py` / `installments.py` / `widget.py` | `*Config` + `*Client` (public entry points) | yes | yes | yes | yes |
-| `constants.py` | endpoints, `Literal` types and the runtime sets derived from them | yes | yes | yes | yes |
-| `builders.py` | pure validation, request bodies and response mapping (no HTTP) | yes | yes | yes | yes |
-| `status.py` | provider status -> core status maps | yes | yes | yes | - |
-| `schemas.py` | `TypedDict` / dataclass input shapes | yes | yes | - | yes |
-| `transport.py` | tokens, signing, headers and the HTTP call wrapper | yes | yes | yes | - |
-| `callbacks.py` | callback verification and parsing; needs no client | yes | yes | yes | - |
-| `signature.py` | signature primitives | yes | - | yes | - |
+| Module                                          | Contents                                                          | bog | tbc | flitt | credo |
+|-------------------------------------------------|-------------------------------------------------------------------|:---:|:---:|:-----:|:-----:|
+| `payments.py` / `installments.py` / `widget.py` | `*Config` + `*Client` (public entry points)                       | yes | yes |  yes  |  yes  |
+| `constants.py`                                  | endpoints, `Literal` types and the runtime sets derived from them | yes | yes |  yes  |  yes  |
+| `builders.py`                                   | pure validation, request bodies and response mapping (no HTTP)    | yes | yes |  yes  |  yes  |
+| `status.py`                                     | provider status -> core status maps                               | yes | yes |  yes  |   -   |
+| `schemas.py`                                    | `TypedDict` / dataclass input shapes                              | yes | yes |   -   |  yes  |
+| `transport.py`                                  | tokens, signing, headers and the HTTP call wrapper                | yes | yes |  yes  |   -   |
+| `callbacks.py`                                  | callback verification and parsing; needs no client                | yes | yes |  yes  |   -   |
+| `signature.py`                                  | signature primitives                                              | yes |  -  |  yes  |   -   |
 
 Credo has no auth, callbacks or status mapping to separate (its status values
 are undocumented, so they stay `UNKNOWN`). Shared helpers (`Decimal` money,
